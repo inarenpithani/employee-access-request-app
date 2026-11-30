@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manager Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Manager Dashboard</h1>
+
+    <!-- Dashboard Summary -->
+    <div class="dashboard">
+
+        <div class="card total">
+            <h3>Total Requests</h3>
+            <h2>{{ total_requests }}</h2>
+        </div>
+
+        <div class="card pending">
+            <h3>Pending</h3>
+            <h2>{{ pending_requests }}</h2>
+        </div>
+
+        <div class="card approved">
+            <h3>Approved</h3>
+            <h2>{{ approved_requests }}</h2>
+        </div>
+
+        <div class="card rejected">
+            <h3>Rejected</h3>
+            <h2>{{ rejected_requests }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- Request History -->
+    <h2>Access Request History</h2>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Employee Name</th>
+                    <th>Email</th>
+                    <th>System</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                    <th>Reviewed At</th>
+                    <th>Reviewed By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for req in requests %}
+
+                <tr>
+                    <td>{{ req[0] }}</td>
+                    <td>{{ req[1] }}</td>
+                    <td>{{ req[2] }}</td>
+                    <td>{{ req[3] }}</td>
+                    <td>{{ req[4] }}</td>
+                    <td>{{ req[5] }}</td>
+                    <td>{{ req[6] or "-" }}</td>
+                    <td>{{ req[7] or "-" }}</td>
+                    <td>{{ req[8] or "-" }}</td>
+
+                    <td>
+
+                        {% if req[5] == "Pending" %}
+
+                        <form action="{{ url_for('update_status', request_id=req[0]) }}"
+                              method="POST">
+
+                            <input
+                                type="text"
+                                name="manager_name"
+                                placeholder="Manager name"
+                                required
+                            >
+
+                            <button type="submit"
+                                    name="status"
+                                    value="Approved">
+                                Approve
+                            </button>
+
+                            <button type="submit"
+                                    name="status"
+                                    value="Rejected">
+                                Reject
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        No Action Required
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="10">No access requests found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <a href="/">Submit New Request</a>
+
+</body>
+</html>
